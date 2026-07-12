@@ -1,31 +1,31 @@
-local player = game.Players.LocalPlayer
-local character = player.Character or player.CharacterAdded:Wait()
-local humanoid = character:WaitForChild("Humanoid")
-local root = character:WaitForChild("HumanoidRootPart")
-
-local flying = false
-local speed = 50
-
-local bodyVelocity = Instance.new("BodyVelocity")
-bodyVelocity.MaxForce = Vector3.new(1e9, 1e9, 1e9)
-bodyVelocity.Parent = root
-
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+local flying = false
+local bodyVelocity
 
 UIS.InputBegan:Connect(function(input, gameProcessed)
 	if gameProcessed then return end
+
 	if input.KeyCode == Enum.KeyCode.F then
 		flying = not flying
-	end
-end)
 
-RunService.RenderStepped:Connect(function()
-	if flying then
-		humanoid.PlatformStand = true
-		bodyVelocity.Velocity = workspace.CurrentCamera.CFrame.LookVector * speed
-	else
-		humanoid.PlatformStand = false
-		bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+		if flying then
+			bodyVelocity = Instance.new("BodyVelocity")
+			bodyVelocity.MaxForce = Vector3.new(1e9, 1e9, 1e9)
+			bodyVelocity.Parent = humanoidRootPart
+
+			RunService:BindToRenderStep("Fly", Enum.RenderPriority.Character.Value, function()
+				bodyVelocity.Velocity = workspace.CurrentCamera.CFrame.LookVector * 60
+			end)
+		else
+			RunService:UnbindFromRenderStep("Fly")
+			if bodyVelocity then
+				bodyVelocity:Destroy()
+			end
+		end
 	end
 end)
